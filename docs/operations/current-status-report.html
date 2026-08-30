@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>En-Coach MVP 현황 보고서</title>
+    <style>
+      :root {
+        --ink: #17212b;
+        --muted: #617080;
+        --paper: #f5f7f8;
+        --card: #ffffff;
+        --line: #dce3e8;
+        --green: #126744;
+        --green-bg: #e7f6ed;
+        --blue: #155fa8;
+        --blue-bg: #e8f2ff;
+        --amber: #8b5b00;
+        --amber-bg: #fff4da;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      main { max-width: 1060px; margin: auto; padding: 48px 28px 72px; }
+      h1 { margin: 0 0 10px; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.045em; line-height: 1.14; }
+      h2 { margin: 42px 0 14px; font-size: 1.35rem; }
+      h3 { margin: 0 0 7px; font-size: 1.02rem; }
+      p { margin: 0; }
+      .lede { max-width: 760px; color: var(--muted); font-size: 1.08rem; }
+      .pill {
+        display: inline-block;
+        margin-bottom: 16px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        color: var(--green);
+        background: var(--green-bg);
+        font-size: .84rem;
+        font-weight: 750;
+      }
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 26px; }
+      .card, .item, .decision {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--card);
+        padding: 20px;
+      }
+      .metric { font-size: 2rem; font-weight: 780; letter-spacing: -.045em; }
+      .label, .muted { color: var(--muted); font-size: .91rem; }
+      .status { color: var(--green); font-weight: 750; }
+      .stack { display: grid; gap: 12px; }
+      .item { display: grid; grid-template-columns: 108px 1fr; gap: 18px; }
+      .tag {
+        height: fit-content;
+        padding: 5px 8px;
+        border-radius: 7px;
+        color: var(--blue);
+        background: var(--blue-bg);
+        text-align: center;
+        font-size: .82rem;
+        font-weight: 750;
+      }
+      .tag.next { color: var(--amber); background: var(--amber-bg); }
+      ul { margin: 8px 0 0; padding-left: 20px; }
+      li + li { margin-top: 4px; }
+      table { width: 100%; border-collapse: collapse; border: 1px solid var(--line); background: var(--card); }
+      th, td { padding: 12px 13px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+      th { background: #f0f3f5; font-size: .9rem; }
+      tr:last-child td { border-bottom: 0; }
+      .flow {
+        overflow-x: auto;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--card);
+        color: #34404b;
+        font: .9rem/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
+        white-space: pre;
+      }
+      .note {
+        padding: 18px 20px;
+        border-left: 4px solid #d99a17;
+        border-radius: 0 10px 10px 0;
+        background: var(--amber-bg);
+        color: #624800;
+      }
+      code { padding: 1px 5px; border-radius: 4px; background: #eef1f4; font-size: .9em; }
+      footer { margin-top: 38px; color: var(--muted); font-size: .88rem; }
+      @media (max-width: 760px) {
+        main { padding: 32px 18px 56px; }
+        .grid { grid-template-columns: 1fr; }
+        .item { grid-template-columns: 1fr; gap: 10px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="pill">기준일 · 2026-08-30 · 운영 결정 반영</span>
+      <h1>En-Coach MVP 현황 보고서</h1>
+      <p class="lede">
+        PostgreSQL 기반 개인 영어 학습 MVP와 LLM 분석·성능 검증 구현이 완료됐습니다.
+        다음 단계는 운영 DB migration 적용, LLM 비밀·승인 모델 설정, 실제 프로세스 HTTP 점검입니다.
+      </p>
+
+      <section class="grid" aria-label="핵심 지표">
+        <article class="card">
+          <div class="metric">T0–T11</div>
+          <div class="label"><span class="status">모두 완료</span> · MVP 구현 작업</div>
+        </article>
+        <article class="card">
+          <div class="metric">40건</div>
+          <div class="label">전체 단위 테스트 통과</div>
+        </article>
+        <article class="card">
+          <div class="metric">12개</div>
+          <div class="label"><code>en_coach.ec_*</code> 업무 테이블 격리</div>
+        </article>
+      </section>
+
+      <section>
+        <h2>현재까지 완료한 결과</h2>
+        <div class="stack">
+          <article class="item">
+            <span class="tag">데이터·DB</span>
+            <div>
+              <h3>공용 DB에서 안전하게 분리된 데이터 구조</h3>
+              <p><code>ohmyenglish</code> DB 안에 <code>en_coach</code> 전용 스키마를 사용합니다. 모든 업무 테이블은 <code>ec_*</code> 접두어를 쓰며, 연결마다 <code>search_path = en_coach</code>로 고정해 다른 앱 테이블로의 fallback을 막았습니다.</p>
+            </div>
+          </article>
+          <article class="item">
+            <span class="tag">학습 흐름</span>
+            <div>
+              <h3>대화 저장부터 개인화 제안까지의 핵심 경로 구현</h3>
+              <p>세션·발화 저장 API, 재시도 멱등성, 오류 분석 Worker, 복습 과제, 10분 학습 계획, 학습 문맥 조회와 개인 데이터 삭제 경로를 구현했습니다.</p>
+              <ul>
+                <li>현재 고신뢰 오류 규칙: <code>goed → went</code>, <code>I has → I have</code>, <code>more better → better</code></li>
+                <li>동일 오류의 미완료 복습 과제는 중복 생성하지 않음</li>
+                <li>세션 종료 후 오류 분석을 먼저 처리하고 계획을 생성함</li>
+              </ul>
+            </div>
+          </article>
+          <article class="item">
+            <span class="tag">보안·운영</span>
+            <div>
+              <h3>로컬 폐쇄 MVP 운영 안전장치 적용</h3>
+              <p>단일 사용자 static Bearer 인증, 리소스 소유자 확인, production 환경의 인증 강제, <code>X-Request-ID</code>, 개인정보·토큰을 제외하는 JSON 접근 로그, <code>/healthz</code>·<code>/readyz</code>·<code>/version</code> 경로를 마련했습니다.</p>
+            </div>
+          </article>
+          <article class="item">
+            <span class="tag">E2E 검증</span>
+            <div>
+              <h3>격리 DB에서 실제 학습 흐름을 끝까지 검증</h3>
+              <p><code>en_coach_harness_test</code>에서 migration부터 4턴 대화 저장, Worker 오류 분석, 복습·계획 생성, context·active plan 검증, cleanup까지 성공했습니다. runner는 운영 DB 실행을 거부하며, 종료 후 사용자 소유 테스트 데이터가 남지 않는 것을 확인했습니다.</p>
+            </div>
+          </article>
+          <article class="item">
+            <span class="tag">LLM·성능</span>
+            <div>
+              <h3>일일·수동 LLM 분석과 SLA smoke test 구현</h3>
+              <p>LLM 분석 run·finding을 분리 저장하고, 매일 Asia/Seoul 00:10 자동 분석과 수동 증분·누적 분석을 Worker로 처리합니다. 누적 분석은 텍스트 리포트만 저장한 뒤 명시적 반영 요청에서만 학습 데이터에 적용합니다.</p>
+              <ul>
+                <li>일일 비용 보호: USD 100</li>
+                <li>격리 DB 성능 결과: 순차 저장 p95 14.38ms, 동시성 10 저장 p95 70.93ms</li>
+                <li>201개 Worker job 완료: 2.392초</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2>검증된 사용자 흐름</h2>
+        <div class="flow">사용자 세션 시작
+  → 사용자·코치 발화 4턴 저장
+  → 사용자 발화별 error_analysis job 생성
+  → 세션 완료와 session_plan job 생성
+  → Worker가 오류 분석을 먼저 처리
+  → 오류 패턴·발생 기록·복습 과제 생성
+  → Worker가 10분 학습 계획 생성
+  → learning context·active plan 조회
+  → 테스트 사용자와 관련 데이터 cleanup</div>
+      </section>
+
+      <section>
+        <h2>확정된 운영 결정</h2>
+        <table>
+          <thead>
+            <tr><th>결정 항목</th><th>확정 내용</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>성능 기준</td>
+              <td>저장 API p95 ≤ 500ms, 세션 완료 후 오류 분석·학습 계획 생성 ≤ 30초로 확정합니다.</td>
+            </tr>
+            <tr>
+              <td>초기 운영 규모</td>
+              <td>초기 사용자는 1명입니다. 성능 smoke test는 100개 저장 요청과 동시성 10을 기준으로 유지합니다.</td>
+            </tr>
+            <tr>
+              <td>인증</td>
+              <td>현재는 Bearer API Key를 유지합니다. 키는 사용자 로컬 <code>zshrc</code> 환경에 두며, 별도 인증 방식이나 OIDC 전환은 현재 범위에서 제외합니다.</td>
+            </tr>
+            <tr>
+              <td>오류 분석</td>
+              <td>결정론적 규칙에 더해 LLM 기반 분석을 추가합니다. 기본 실행은 매일 Asia/Seoul 00:10이며, 사용자가 요청하면 즉시 수동 분석을 실행할 수 있어야 합니다.</td>
+            </tr>
+            <tr>
+              <td>분석 범위·비용</td>
+              <td>당일 발화와 미분석 발화를 누적해 분석하되, 누적 범위는 최대 1개월입니다. LLM 사용 비용 한도는 하루 USD 100입니다.</td>
+            </tr>
+            <tr>
+              <td>결과 노출·반영</td>
+              <td>분석 리포트는 텍스트 기반으로 먼저 제공하고 UI는 이후 결정합니다. 일반 LLM 분석 결과는 오류 패턴·복습 과제에 바로 반영합니다. 추가 누적 분석 결과는 별도 반영 요청이 있을 때만 반영합니다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>이후 진행해야 할 사항</h2>
+        <table>
+          <thead>
+            <tr><th>우선순위</th><th>작업</th><th>완료 기준</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><strong>운영 DB migration 적용</strong><br><code>003_llm_analysis.sql</code>로 LLM 분석 테이블을 추가합니다.</td>
+              <td>migration 이력이 정상 기록되고, 12개 업무 테이블을 확인한 뒤 <code>/readyz</code>가 성공합니다.</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><strong>실제 Backend 프로세스 HTTP 운영 점검</strong><br>환경 변수를 적용한 상태로 서버를 기동합니다.</td>
+              <td><code>/healthz</code> 200, <code>/readyz</code> 200, <code>/version</code> 정상 응답과 인증된 API 요청을 실제 HTTP로 확인합니다.</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><strong>LLM 실행 환경 주입</strong><br>승인된 모델·API 키·입력/출력 토큰 가격을 비밀 관리 환경에 설정합니다.</td>
+              <td><code>LLM_ENABLED=true</code>로 기동하고, 키를 노출하지 않으면서 일일 USD 100 비용 보호와 수동 텍스트 리포트 흐름을 확인합니다.</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><strong>운영 복구 리허설</strong><br>DB 일시 장애, Worker 재시작, 백업·복원을 점검합니다.</td>
+              <td>DB 장애 시 <code>/readyz</code> 503·<code>/healthz</code> 200, 복구 뒤 처리 재개, <code>en_coach</code> 스키마 백업·복원 성공을 확인합니다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>구현 원칙</h2>
+        <div class="stack">
+          <article class="decision">
+            <h3>1. 일일 스케줄과 비용 보호</h3>
+            <p>Asia/Seoul 매일 00:10에 실행합니다. 해당 날짜의 LLM 누적 비용이 USD 100에 도달하면 새 LLM 호출을 중단하고, 원인과 미처리 대상을 기록합니다.</p>
+          </article>
+          <article class="decision">
+            <h3>2. 분석 대상의 중복 방지</h3>
+            <p>당일 발화와 최근 1개월 내 미분석 발화를 대상으로 하며, 분석 이력과 대상 발화 범위를 저장해 같은 범위를 불필요하게 다시 분석하지 않습니다.</p>
+          </article>
+          <article class="decision">
+            <h3>3. 텍스트 리포트 우선</h3>
+            <p>수동 분석은 텍스트 기반 리포트를 반환합니다. 별도 화면 UI의 형태와 노출 방식은 리포트 사용 경험을 본 뒤 결정합니다.</p>
+          </article>
+          <article class="decision">
+            <h3>4. 결과 반영 경계</h3>
+            <p>일반 분석 결과는 오류 패턴·복습 과제에 즉시 반영합니다. 추가 누적 분석은 리포트만 생성하고, 명시적인 반영 요청이 있을 때에만 학습 데이터에 반영합니다.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="note">
+        <strong>권장 다음 착수:</strong> 확정 SLA를 기준으로 성능 smoke test를 먼저 추가하고, 이어서 LLM 분석 job의 데이터 계약, Asia/Seoul 00:10 스케줄, 일일 USD 100 비용 보호, 텍스트 리포트와 명시적 누적 반영 API를 구현합니다. API 키 값은 코드·문서·로그에 기록하지 않습니다.
+      </section>
+
+      <footer>
+        근거 문서: <code>docs/planning/mvp-task-status.md</code>,
+        <code>docs/operations/test-scenarios.html</code>,
+        <code>handoff/HANDOFF.md</code>
+      </footer>
+    </main>
+  </body>
+</html>

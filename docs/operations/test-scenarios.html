@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>En-Coach 통합 테스트 시나리오</title>
+    <style>
+      :root {
+        --ink: #17212b; --muted: #637181; --paper: #f5f7f8; --card: #fff;
+        --line: #dce3e8; --green: #126744; --green-bg: #e6f6ed;
+        --blue: #155fa8; --blue-bg: #e8f2ff; --amber: #925d00; --amber-bg: #fff4da;
+        --red: #aa3939; --red-bg: #fff0f0;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.58 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      main { max-width: 1120px; margin: auto; padding: 48px 28px 72px; }
+      h1 { margin: 0 0 12px; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.045em; line-height: 1.12; }
+      h2 { margin: 42px 0 15px; font-size: 1.36rem; }
+      h3 { margin: 0 0 7px; font-size: 1.03rem; }
+      p { margin: 0; }
+      .lede { max-width: 820px; color: var(--muted); font-size: 1.1rem; }
+      .pill { display: inline-block; margin-bottom: 16px; padding: 4px 10px; border-radius: 999px; font-size: .85rem; font-weight: 700; }
+      .blue { color: var(--blue); background: var(--blue-bg); } .green { color: var(--green); background: var(--green-bg); }
+      .amber { color: var(--amber); background: var(--amber-bg); } .red { color: var(--red); background: var(--red-bg); }
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .card, .scenario { border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 20px; }
+      .metric { font-size: 2rem; font-weight: 760; letter-spacing: -.04em; }
+      .label, .muted { color: var(--muted); font-size: .92rem; }
+      .flow { overflow-x: auto; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: #34404b; font: .9rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; }
+      .scenario-list { display: grid; gap: 12px; }
+      .scenario { display: grid; grid-template-columns: 104px 1fr; gap: 18px; }
+      .id { height: fit-content; padding: 5px 8px; border-radius: 7px; text-align: center; font-size: .84rem; font-weight: 700; color: var(--blue); background: var(--blue-bg); }
+      ul { margin: 8px 0 0; padding-left: 20px; } li + li { margin-top: 4px; }
+      table { width: 100%; border-collapse: collapse; border: 1px solid var(--line); background: var(--card); }
+      th, td { padding: 12px 13px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+      th { background: #f0f3f5; font-size: .9rem; } tr:last-child td { border-bottom: 0; }
+      code { padding: 1px 5px; border-radius: 4px; background: #eef1f4; font-size: .9em; }
+      .note { padding: 17px 19px; border-left: 4px solid #d99a17; border-radius: 0 10px 10px 0; background: var(--amber-bg); color: #624800; }
+      .accept { color: var(--green); font-weight: 700; }
+      .flow-diagram { display: flex; align-items: stretch; gap: 8px; overflow-x: auto; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+      .flow-node { min-width: 148px; flex: 1; padding: 13px; border: 1px solid #cddcf0; border-radius: 10px; background: #f5f9ff; text-align: center; font-size: .9rem; }
+      .flow-arrow { display: grid; place-items: center; color: var(--blue); font-size: 1.35rem; font-weight: 700; }
+      .fit { color: var(--green); font-weight: 700; } .gap { color: var(--red); font-weight: 700; }
+      footer { margin-top: 38px; color: var(--muted); font-size: .88rem; }
+      @media (max-width: 760px) { main { padding: 32px 18px 56px; } .grid { grid-template-columns: 1fr; } .scenario { grid-template-columns: 1fr; gap: 10px; } .flow-diagram { align-items: center; flex-direction: column; } .flow-arrow { transform: rotate(90deg); } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="pill green">E2E harness 실DB 실행 확인 · 자동화 우선순위 포함</span>
+      <h1>En-Coach 실제 사용 통합 테스트 시나리오</h1>
+      <p class="lede">
+        사용자가 연속으로 질문하고, 응답 표시 뒤 대화 이력이 저장되며, Worker가 오류를 분석해 복습 과제와 다음 학습 제안을 만드는 흐름을 검증합니다.
+        기능 정확성뿐 아니라 멱등성·권한·DB 격리·실패 복구·관찰성도 포함합니다.
+      </p>
+
+      <section class="grid">
+        <article class="card"><div class="metric">P0</div><div class="label">출시 전 반드시 자동화할 핵심 흐름</div></article>
+        <article class="card"><div class="metric">P1</div><div class="label">신뢰성·권한·경계 회귀 테스트</div></article>
+        <article class="card"><div class="metric">P2</div><div class="label">부하·장애 복구·운영 점검</div></article>
+      </section>
+
+      <section>
+        <h2>NSK runner-harness 적용성 판단</h2>
+        <table>
+          <thead><tr><th>NSK 하네스 요소</th><th>En-Coach 적용</th><th>판정</th></tr></thead>
+          <tbody>
+            <tr><td>별도 runner가 사람 역할을 재현</td><td>고정 사용자·코치 대화 턴을 보내고 API·DB 산출물을 직접 검증하는 runner로 전환</td><td><span class="fit">적용 가능</span></td></tr>
+            <tr><td>orchestrator ↔ runner 왕복·승인</td><td>현재는 결정론적 시나리오 runner가 더 적합. 향후 대화 UI/LLM 평가가 생기면 agent runner를 추가</td><td><span class="fit">부분 적용</span></td></tr>
+            <tr><td>Java Nova 6모듈·NSK spec·kiro-cli agent</td><td>En-Coach는 Python FastAPI·PostgreSQL Worker 구조이므로 그대로 사용할 수 없음</td><td><span class="gap">비호환</span></td></tr>
+            <tr><td>Orca terminal hook·브라우저 UI 조작</td><td>현재 UI와 실행 중 Orca 런타임이 없으므로 핵심 테스트 경로에 의존하지 않음</td><td><span class="gap">후속</span></td></tr>
+            <tr><td>실행 산출물 직접 검증·격리된 run 기록</td><td>테스트 전용 DB, migration 이력, API 결과, Worker 결과를 artifact로 남기는 구조로 채택</td><td><span class="fit">적용 가능</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>En-Coach runner 테스트 플로우</h2>
+        <div class="flow-diagram" aria-label="E2E runner test flow">
+          <div class="flow-node"><strong>Runner</strong><br>고정 4턴 대화<br>사용자 역할</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node"><strong>FastAPI</strong><br>세션·발화·완료<br>Bearer 소유자 검증</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node"><strong>Test DB</strong><br><code>ec_*</code> 저장<br>job 생성</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node"><strong>Worker</strong><br>오류·복습·계획<br>3개 job 처리</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node"><strong>Assertions</strong><br>context·plan·DB<br>정리(cleanup)</div>
+        </div>
+      </section>
+
+      <section>
+        <h2>검증 범위와 전제</h2>
+        <table>
+          <thead><tr><th>영역</th><th>현재 검증 가능 범위</th><th>아직 없는 부분</th></tr></thead>
+          <tbody>
+            <tr><td>대화 저장</td><td>FastAPI 세션·발화 API, PostgreSQL 저장, <code>client_event_id</code> 멱등성</td><td>사용자 대화 UI의 실제 렌더링 시간</td></tr>
+            <tr><td>비동기 분석</td><td>PostgreSQL job queue와 Worker, <code>goed → went</code>·<code>I has → I have</code>·<code>more better → better</code></td><td>상시 Worker 프로세스의 장시간 운영 측정</td></tr>
+            <tr><td>개인화 제안</td><td>복습 과제·최근 세션 기반 10분 3항목 계획, learning context</td><td>LLM 답변 품질 자체의 평가</td></tr>
+            <tr><td>응답 지연</td><td>저장 API와 Worker를 분리한 구조, API 응답 시간 측정 가능</td><td>사용자 화면에 답변을 그리는 클라이언트 성능 SLA</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>P0 — 연속 질문 E2E 시나리오</h2>
+        <div class="flow">사용자 세션 시작
+  → 사용자 발화 #1 "Yesterday I goed to Busan."
+  → 코치 답변 표시 후 저장 API 호출 (error_analysis job 생성)
+  → 사용자 발화 #2 "I has more better confidence now."
+  → 코치 답변 표시 후 저장 API 호출 (error_analysis job 생성)
+  → 세션 완료 (session_plan job 생성)
+  → Worker: 두 error_analysis를 먼저 처리
+  → 오류 패턴·발생 기록·미완료 복습 과제 생성
+  → Worker: session_plan 처리
+  → 다음 학습 계획 첫 항목에 새 복습 과제 반영
+  → learning-context / active plan 조회</div>
+
+        <div class="scenario-list" style="margin-top:14px">
+          <article class="scenario">
+            <span class="id">E2E-01</span>
+            <div><h3>세션과 연속 발화 저장</h3><p>기존 단일 사용자로 세션을 만들고 사용자·코치·사용자·코치 발화를 순번대로 저장한다.</p><ul><li>각 발화의 <code>sequence_no</code>가 1~4로 연속이다.</li><li>사용자 발화 2건에만 <code>ec_analysis_jobs</code>의 <code>error_analysis</code> job이 하나씩 생성된다.</li><li>코치 발화 저장은 오류 분석 job을 만들지 않는다.</li></ul></div>
+          </article>
+          <article class="scenario">
+            <span class="id">E2E-02</span>
+            <div><h3>저장 경로가 응답을 막지 않는지</h3><p>코치 답변은 먼저 사용자에게 표시됐다고 가정하고, 표시 완료 이벤트 뒤에 저장 API를 호출한다. 저장 실패를 주입한 경우에도 대화 UI의 표시 완료 이벤트는 실패로 바뀌지 않아야 한다.</p><ul><li>정상 경로: 저장 API가 성공 상태와 저장 ID를 반환한다.</li><li>DB 중단 주입: API는 503을 기록하지만, 호출자 측 “이미 표시한 답변” 상태는 유지한다.</li><li><span class="accept">측정 기준 제안:</span> 로컬 통합 환경 저장 API p95 500ms 이하, Worker 처리 시간은 별도 측정.</li></ul></div>
+          </article>
+          <article class="scenario">
+            <span class="id">E2E-03</span>
+            <div><h3>오류 분석과 복습 과제</h3><p>Worker를 실행해 두 사용자 문장의 고신뢰 오류를 처리한다.</p><ul><li><code>goed</code>, <code>I has</code>, <code>more better</code>에 대해 오류 occurrence와 사용자별 pattern이 생성·누적된다.</li><li>같은 pattern의 pending review task는 중복 생성되지 않는다.</li><li>정확한 문장은 pattern 또는 task를 만들지 않는다.</li></ul></div>
+          </article>
+          <article class="scenario">
+            <span class="id">E2E-04</span>
+            <div><h3>다음 학습 제안</h3><p>세션을 완료하고 Worker가 분석 job을 모두 처리한 뒤 계획 job을 처리한다.</p><ul><li>활성 <code>ec_learning_plans</code>가 하나만 생성된다.</li><li>총 10분, 3개 항목이며 첫 항목이 새 오류의 복습 과제와 연결된다.</li><li><code>GET /v1/learning-context</code>와 활성 계획 조회가 최근 이력·복습·오류를 일관되게 반환한다.</li></ul></div>
+          </article>
+          <article class="scenario">
+            <span class="id">E2E-05</span>
+            <div><h3>실행 가능한 결정론적 runner</h3><p><code>scripts/run_e2e_harness.py</code>는 위 4턴을 실제 API에 보내고 Worker를 실행한 뒤 context·active plan·DB 정합성을 검증한다.</p><ul><li><code>EN_COACH_TEST_DATABASE_URL</code>가 없으면 즉시 실패한다.</li><li>DB 이름이 <code>_test</code> 또는 <code>_smoke</code>로 끝나지 않으면 거부한다. 공유 <code>ohmyenglish</code> DB에서는 절대 실행하지 않는다.</li><li>테스트 사용자 UUID는 매번 새로 만들고, 성공·실패와 무관하게 finally에서 삭제한다.</li></ul></div>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2>P1 — 기본·통합 회귀 시나리오</h2>
+        <table>
+          <thead><tr><th>ID</th><th>시나리오</th><th>기대 결과</th><th>자동화</th></tr></thead>
+          <tbody>
+            <tr><td>INT-01</td><td>동일 <code>client_event_id</code> 재전송</td><td>같은 발화와 job을 반환, 행 수 증가 없음</td><td>필수</td></tr>
+            <tr><td>INT-02</td><td>같은 event ID에 다른 내용</td><td>409, 기존 데이터 불변</td><td>필수</td></tr>
+            <tr><td>INT-03</td><td>동시 발화 저장</td><td>세션 순번 UNIQUE 위반 없이 각 발화가 한 번씩만 저장</td><td>필수</td></tr>
+            <tr><td>INT-04</td><td>Worker 중단 후 재시작</td><td>5분 이상 멈춘 <code>processing</code> job 재선점, 최대 10회 backoff 후 failed</td><td>필수</td></tr>
+            <tr><td>INT-05</td><td>세션 완료 API 재시도</td><td><code>session_plan</code> job 중복 없음</td><td>필수</td></tr>
+            <tr><td>INT-06</td><td>계획 항목 완료·건너뜀</td><td>모든 항목이 resolved면 계획이 completed</td><td>필수</td></tr>
+            <tr><td>INT-07</td><td>사용자 데이터 삭제</td><td>12개 업무 테이블의 해당 사용자 데이터와 종속 job/occurrence·LLM run/finding이 모두 삭제</td><td>필수</td></tr>
+            <tr><td>INT-08</td><td>Bearer 누락·오류 토큰·타 사용자 ID</td><td>각각 401, 401, 403; 타 사용자 리소스 노출 없음</td><td>필수</td></tr>
+            <tr><td>INT-09</td><td>DB schema 격리</td><td><code>search_path=en_coach</code>, <code>public.ec_*</code> 0개, 모든 쿼리는 <code>ec_*</code></td><td>필수</td></tr>
+            <tr><td>INT-10</td><td>migration 재실행</td><td>변경된 적용 migration은 실패, pending 없음은 성공, 이력은 <code>en_coach.schema_migrations</code>만 사용</td><td>필수</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>P2 — 운영·성능·복구 시나리오</h2>
+        <div class="scenario-list">
+          <article class="scenario"><span class="id">OPS-01</span><div><h3>응답 시간 기준선</h3><p>100개의 작은 발화 저장 요청을 순차·동시(예: 10개)로 보낸다. 성공률, p50/p95/p99, DB connection 오류, 중복 job 수를 기록한다. 목표 수치는 제품 사용 환경을 기준으로 합의한 뒤 고정한다.</p></div></article>
+          <article class="scenario"><span class="id">OPS-02</span><div><h3>DB 일시 장애</h3><p>DB 연결 거부 또는 query timeout을 주입한다. <code>/readyz</code>는 503, <code>/healthz</code>는 200이어야 하고, 복구 후 새 요청과 Worker가 정상 동작해야 한다.</p></div></article>
+          <article class="scenario"><span class="id">OPS-03</span><div><h3>관찰성</h3><p>모든 API 응답에 <code>X-Request-ID</code>가 있고 access log에 method·path·status·duration만 남는지 확인한다. 발화 내용, Bearer 토큰, query string, 사용자 UUID가 로그에 없어야 한다.</p></div></article>
+          <article class="scenario"><span class="id">OPS-04</span><div><h3>백업·복원 리허설</h3><p><code>en_coach</code> 스키마만 백업해 별도 테스트 DB에 복원한다. migration runner, readiness, 기존 사용자 context 조회가 성공하는지 검증한다.</p></div></article>
+        </div>
+      </section>
+
+      <section>
+        <h2>자동화 순서와 합격 기준</h2>
+        <table>
+          <thead><tr><th>순서</th><th>산출물</th><th>합격 기준</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>실제 PostgreSQL E2E 테스트 fixture</td><td>E2E-01~04가 한 test run에서 동일 사용자·세션을 끝까지 연결</td></tr>
+            <tr><td>2</td><td>지연·실패 주입 테스트</td><td>DB 오류가 대화 표시 완료 상태를 되돌리지 않고, readiness·로그가 진단 가능</td></tr>
+            <tr><td>3</td><td>동시성·재시도 테스트</td><td>중복 발화·job·계획이 없고 데이터 제약이 유지</td></tr>
+            <tr><td>4</td><td>성능 smoke test</td><td>합의한 p95 기준을 초과하면 실패하고 결과를 CI artifact로 보관</td></tr>
+            <tr><td>5</td><td>운영 리허설</td><td>migration·backup/restore·DB 복구·보안 로그 점검을 수동 체크리스트로 통과</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>runner 실행 시나리오</h2>
+        <table>
+          <thead><tr><th>단계</th><th>실행 내용</th><th>확인 결과</th></tr></thead>
+          <tbody>
+            <tr><td>0. 테스트 DB 준비</td><td>운영 공유 DB와 다른 <code>en_coach_harness_test</code> DB를 만들고 role 권한을 준다.</td><td>완료: 운영 <code>ohmyenglish</code>와 물리적으로 분리</td></tr>
+            <tr><td>1. 환경 지정</td><td><code>export EN_COACH_TEST_DATABASE_URL='postgresql://…/en_coach_harness_test'</code></td><td>runner가 <code>_test</code>/<code>_smoke</code> 접미를 검사</td></tr>
+            <tr><td>2. E2E 실행</td><td><code>cd ~/MyProject/En-Coach/app/backend && .venv/bin/python scripts/run_e2e_harness.py</code></td><td>완료: migration → 4턴 → Worker → context/plan assert</td></tr>
+            <tr><td>3. 결과 보관</td><td>종료 코드, 처리 job 수, 테스트 로그를 CI artifact 또는 <code>runs/&lt;case&gt;/</code>에 저장한다.</td><td>실패 시 DB·API·Worker 단계 구분 가능</td></tr>
+            <tr><td>4. 향후 agent mode</td><td>대화 UI와 Orca 런타임이 준비되면 NSK처럼 별도 agent runner가 실제 화면에서 대화를 수행한다.</td><td>현재 결정론적 runner 결과와 비교 가능</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="note">
+        <strong>다음 결정:</strong> 격리 테스트 DB와 runner 실행은 준비·검증됐습니다. “지연되지 않는다”를 자동 판정하려면 저장 API의 p95 목표, 동시 사용자/발화 수, Worker 처리 완료 허용 시간도 합의해야 합니다.
+        권장 시작값은 로컬 통합 환경에서 저장 API p95 500ms 이하, 오류 분석·계획 생성은 세션 완료 뒤 30초 이내입니다. 실제 사용자 화면 응답 시간은 대화 UI가 추가될 때 별도 SLA로 측정합니다.
+      </section>
+
+      <footer>
+        관련 구현: <code>~/MyProject/En-Coach/app/backend/app/services.py</code>,
+        <code>~/MyProject/En-Coach/app/backend/app/worker.py</code>,
+        <code>~/MyProject/En-Coach/app/backend/scripts/run_e2e_harness.py</code>
+      </footer>
+    </main>
+  </body>
+</html>

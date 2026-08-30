@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>En-Coach MVP — 진행 현황과 요구사항 스토리보드</title>
+    <style>
+      :root {
+        --ink: #18243b;
+        --muted: #63728d;
+        --paper: #fbfaf7;
+        --line: #dfe5ee;
+        --blue: #3465ee;
+        --blue-soft: #eaf0ff;
+        --green: #168565;
+        --green-soft: #e4f7ef;
+        --amber: #a65b00;
+        --amber-soft: #fff1d8;
+        --shadow: 0 18px 42px rgba(24, 36, 59, 0.09);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 8% 5%, #dfeaff 0, transparent 29rem),
+          radial-gradient(circle at 90% 34%, #e0f8ef 0, transparent 31rem),
+          var(--paper);
+        font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui,
+          sans-serif;
+        line-height: 1.6;
+      }
+
+      .page {
+        width: min(1180px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 64px 0 84px;
+      }
+
+      .eyebrow,
+      .label {
+        margin: 0;
+        color: var(--blue);
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        max-width: 850px;
+        margin: 12px 0 16px;
+        font-size: clamp(2.25rem, 5vw, 4.7rem);
+        letter-spacing: -0.065em;
+        line-height: 1.08;
+      }
+
+      h2 {
+        margin-bottom: 22px;
+        font-size: clamp(1.35rem, 2vw, 1.85rem);
+        letter-spacing: -0.045em;
+      }
+
+      h3 {
+        margin-bottom: 8px;
+        font-size: 1.1rem;
+        letter-spacing: -0.025em;
+      }
+
+      .lead {
+        max-width: 720px;
+        color: var(--muted);
+        font-size: 1.15rem;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.3fr 0.7fr;
+        gap: 30px;
+        align-items: end;
+      }
+
+      .snapshot {
+        padding: 24px;
+        border: 1px solid rgba(52, 101, 238, 0.2);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.72);
+        box-shadow: var(--shadow);
+      }
+
+      .snapshot strong {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 2.25rem;
+        letter-spacing: -0.05em;
+      }
+
+      .snapshot span {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin: 42px 0 70px;
+      }
+
+      .stat {
+        min-height: 126px;
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.76);
+      }
+
+      .stat b {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--blue);
+        font-size: 1.65rem;
+        letter-spacing: -0.05em;
+      }
+
+      .stat span {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .section {
+        margin-top: 70px;
+      }
+
+      .section-copy {
+        max-width: 720px;
+        color: var(--muted);
+      }
+
+      .status,
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        width: fit-content;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 0.76rem;
+        font-weight: 800;
+      }
+
+      .done {
+        color: var(--green);
+        background: var(--green-soft);
+      }
+
+      .next {
+        color: var(--amber);
+        background: var(--amber-soft);
+      }
+
+      .later {
+        color: var(--blue);
+        background: var(--blue-soft);
+      }
+
+      .storyboard {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 14px;
+        margin-top: 30px;
+      }
+
+      .scene {
+        position: relative;
+        min-height: 365px;
+        overflow: hidden;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: #fff;
+      }
+
+      .scene::after {
+        position: absolute;
+        right: -26px;
+        bottom: -36px;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: var(--blue-soft);
+        content: "";
+      }
+
+      .scene-number {
+        color: #a8b3c5;
+        font-size: 0.82rem;
+        font-weight: 800;
+      }
+
+      .scene h3 {
+        margin-top: 36px;
+      }
+
+      .scene p {
+        position: relative;
+        z-index: 1;
+        color: var(--muted);
+        font-size: 0.91rem;
+      }
+
+      .mini-ui {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        gap: 7px;
+        margin-top: 20px;
+        padding: 12px;
+        border: 1px solid #e6eaf1;
+        border-radius: 12px;
+        background: #f9fbff;
+        font-size: 0.75rem;
+      }
+
+      .bubble {
+        max-width: 88%;
+        padding: 7px 9px;
+        border-radius: 10px;
+        background: #eaf0ff;
+      }
+
+      .bubble.coach {
+        justify-self: end;
+        background: #e5f7ef;
+      }
+
+      .row {
+        height: 8px;
+        border-radius: 99px;
+        background: #d9e2f4;
+      }
+
+      .row.short {
+        width: 56%;
+      }
+
+      .row.green {
+        background: #92dfc4;
+      }
+
+      .job {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px;
+        border-radius: 9px;
+        background: #f4f7fb;
+        color: var(--muted);
+        font-size: 0.69rem;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--blue);
+      }
+
+      .plan-item {
+        padding: 8px;
+        border-left: 3px solid var(--green);
+        border-radius: 4px;
+        background: #f3fbf8;
+        color: #376657;
+        font-size: 0.7rem;
+      }
+
+      .foundation {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 18px;
+        margin-top: 28px;
+      }
+
+      .card {
+        padding: 26px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.82);
+      }
+
+      .card ul {
+        display: grid;
+        gap: 9px;
+        margin: 18px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .card li {
+        position: relative;
+        padding-left: 22px;
+        color: var(--muted);
+        font-size: 0.94rem;
+      }
+
+      .card li::before {
+        position: absolute;
+        left: 0;
+        color: var(--green);
+        font-weight: 900;
+        content: "✓";
+      }
+
+      .contract {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .contract div {
+        padding: 13px;
+        border-radius: 12px;
+        background: #f6f8fc;
+      }
+
+      .contract b {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--ink);
+        font-size: 0.84rem;
+      }
+
+      .contract span {
+        color: var(--muted);
+        font-size: 0.75rem;
+      }
+
+      .roadmap {
+        display: grid;
+        gap: 12px;
+        margin-top: 28px;
+      }
+
+      .task {
+        display: grid;
+        grid-template-columns: 74px 1fr auto;
+        gap: 18px;
+        align-items: center;
+        padding: 18px 20px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.76);
+      }
+
+      .task-id {
+        color: var(--blue);
+        font-size: 1.35rem;
+        font-weight: 900;
+        letter-spacing: -0.05em;
+      }
+
+      .task p {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .callout {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 15px;
+        align-items: start;
+        margin-top: 28px;
+        padding: 20px;
+        border: 1px solid #ffe2ae;
+        border-radius: 16px;
+        background: #fff9ee;
+      }
+
+      .callout b {
+        color: #825000;
+      }
+
+      .callout p {
+        margin: 0;
+        color: #7f6a49;
+        font-size: 0.92rem;
+      }
+
+      footer {
+        margin-top: 58px;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      @media (max-width: 900px) {
+        .hero,
+        .foundation {
+          grid-template-columns: 1fr;
+        }
+
+        .storyboard {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .scene {
+          min-height: 300px;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .page {
+          width: min(100% - 28px, 1180px);
+          padding-top: 38px;
+        }
+
+        .stats,
+        .storyboard,
+        .contract {
+          grid-template-columns: 1fr;
+        }
+
+        .task {
+          grid-template-columns: 54px 1fr;
+        }
+
+        .task .status {
+          grid-column: 2;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">En-Coach MVP · 2026.08.29</p>
+          <h1>영어 대화가<br />다음 학습으로 이어지는 흐름</h1>
+          <p class="lead">
+            En-Coach는 대화 기록을 쌓고, 반복 오류를 찾아 복습 과제로 바꾸며,
+            다음 10분 학습을 제안하는 개인 영어 학습 MVP입니다.
+          </p>
+        </div>
+        <aside class="snapshot" aria-label="현재 진행 상태">
+          <p class="label">Current focus</p>
+          <strong>T2 시작 준비</strong>
+          <span>T0 데이터 계약 · T1 기반 구현 완료</span>
+        </aside>
+      </header>
+
+      <section class="stats" aria-label="현재 요약">
+        <div class="stat">
+          <b>2 / 6</b>
+          <span>T0~T5 중 완료된 Task</span>
+        </div>
+        <div class="stat">
+          <b>9개</b>
+          <span>최초 migration에 생성된 테이블</span>
+        </div>
+        <div class="stat">
+          <b>다음: T2</b>
+          <span>세션·발화 저장 API와 멱등 처리</span>
+        </div>
+      </section>
+
+      <section class="section">
+        <p class="eyebrow">Requirement storyboard</p>
+        <h2>사용자 경험은 이렇게 완성됩니다</h2>
+        <p class="section-copy">
+          첫 장면은 즉시 답변을 보여 주는 현재 대화 경험입니다. 이후 장면은 T2~T5에서
+          순서대로 구현할 요구사항이며, 저장·분석이 답변 표시를 지연시키지 않는 것이
+          핵심 원칙입니다.
+        </p>
+
+        <div class="storyboard">
+          <article class="scene">
+            <span class="scene-number">SCENE 01</span>
+            <span class="status done">기반 완료</span>
+            <h3>영어로 묻고, 바로 답을 받는다</h3>
+            <p>학습자는 자유 대화, 교정, 역할극, 문제 복습 중 하나로 학습을 시작합니다.</p>
+            <div class="mini-ui">
+              <div class="bubble">I went there yesterday.</div>
+              <div class="bubble coach">Great. 어떤 상황이었나요?</div>
+            </div>
+          </article>
+
+          <article class="scene">
+            <span class="scene-number">SCENE 02</span>
+            <span class="status next">T2 · 다음 구현</span>
+            <h3>대화 한 턴을 안전하게 저장한다</h3>
+            <p>
+              답변을 표시한 뒤 세션과 사용자·코치 발화를 저장합니다. 재시도되어도
+              <code>client_event_id</code>로 중복 저장하지 않습니다.
+            </p>
+            <div class="mini-ui">
+              <div class="row"></div>
+              <div class="row short"></div>
+              <div class="job"><span>turn 저장</span><i class="dot"></i></div>
+            </div>
+          </article>
+
+          <article class="scene">
+            <span class="scene-number">SCENE 03</span>
+            <span class="status later">T3 · 예정</span>
+            <h3>반복 오류를 찾아 복습 과제로 바꾼다</h3>
+            <p>
+              Worker가 사용자 발화만 분석합니다. 신뢰도 있는 오류는 패턴으로 누적하고,
+              다른 문맥의 연습 과제를 만듭니다.
+            </p>
+            <div class="mini-ui">
+              <div class="job"><span>error_analysis</span><i class="dot"></i></div>
+              <div class="row green"></div>
+              <div class="row short"></div>
+            </div>
+          </article>
+
+          <article class="scene">
+            <span class="scene-number">SCENE 04</span>
+            <span class="status later">T4 · 예정</span>
+            <h3>다음 10분 학습을 제안한다</h3>
+            <p>
+              세션 종료 또는 요청 시, 미복습 오류·최근 출처 기반 문제·짧은 새 대화로
+              구성된 세 항목 계획을 만듭니다.
+            </p>
+            <div class="mini-ui">
+              <div class="plan-item">1. 전치사 오류 복습</div>
+              <div class="plan-item">2. 최근 문제 다시 풀기</div>
+              <div class="plan-item">3. 새 주제 짧은 대화</div>
+            </div>
+          </article>
+
+          <article class="scene">
+            <span class="scene-number">SCENE 05</span>
+            <span class="status later">T5 · 예정</span>
+            <h3>다음 대화가 개인화된다</h3>
+            <p>
+              En-Coach는 최근 이력과 미복습 과제만 짧은 컨텍스트로 받아, 저장·분석을
+              기다리지 않고 개인화된 대화를 이어갑니다.
+            </p>
+            <div class="mini-ui">
+              <div class="bubble">오늘은 전치사를 연습하고 싶어요.</div>
+              <div class="bubble coach">좋아요. 지난 오류부터 짧게 복습해 볼게요.</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <p class="eyebrow">Completed foundation</p>
+        <h2>이미 마련된 기반</h2>
+        <div class="foundation">
+          <article class="card">
+            <span class="status done">T0 완료 · 데이터 계약</span>
+            <h3>학습 기록이 헷갈리지 않도록 기준을 고정했습니다</h3>
+            <ul>
+              <li>학습 이유와 콘텐츠 출처를 분리</li>
+              <li>세션 활동을 <code>activity_type</code> 하나로 통일</li>
+              <li>오류 분석과 세션 계획 job의 대상을 분리</li>
+              <li>활성 학습 계획의 중복 생성을 DB 제약으로 방지</li>
+              <li>텍스트·기록 MVP를 우선하고 음성·SQS는 후속 단계로 설정</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="status done">T1 완료 · 실행 기반</span>
+            <h3>빈 PostgreSQL에서 바로 시작할 수 있습니다</h3>
+            <div class="contract">
+              <div><b>FastAPI</b><span>/healthz · /readyz</span></div>
+              <div><b>PostgreSQL</b><span>001_initial_schema.sql</span></div>
+              <div><b>환경설정</b><span>DATABASE_URL 예시</span></div>
+              <div><b>검증</b><span>임시 PG17 · 테스트 2건 통과</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <p class="eyebrow">Delivery roadmap</p>
+        <h2>작업 순서와 현재 위치</h2>
+        <div class="roadmap">
+          <div class="task">
+            <div class="task-id">T0</div>
+            <div><b>MVP 데이터 계약 확정</b><p>스키마·제약·MVP 경계를 단일 기준으로 정리</p></div>
+            <span class="status done">완료</span>
+          </div>
+          <div class="task">
+            <div class="task-id">T1</div>
+            <div><b>Backend 기반과 최초 migration</b><p>FastAPI, 환경설정, PostgreSQL 9개 테이블 검증</p></div>
+            <span class="status done">완료</span>
+          </div>
+          <div class="task">
+            <div class="task-id">T2</div>
+            <div><b>학습 이력 저장 API</b><p>세션·발화·세션 완료, 멱등 처리, analysis job 등록</p></div>
+            <span class="status next">현재 다음</span>
+          </div>
+          <div class="task">
+            <div class="task-id">T3</div>
+            <div><b>오류 분석·복습 Worker</b><p>오류 패턴·복습 과제 생성</p></div>
+            <span class="status later">예정</span>
+          </div>
+          <div class="task">
+            <div class="task-id">T4–T5</div>
+            <div><b>다음 학습 계획 · En-Coach 연동</b><p>계획 생성, 개인화 컨텍스트, 통합 검증</p></div>
+            <span class="status later">예정</span>
+          </div>
+        </div>
+
+        <aside class="callout">
+          <b>실행 전 확인</b>
+          <p>
+            실제 환경에서 API를 실행하려면 <code>app/backend/.env.example</code>을
+            참고해 <code>DATABASE_URL</code>을 설정해야 합니다. 현재 다음 구현 범위는
+            T2의 저장 API입니다.
+          </p>
+        </aside>
+      </section>
+
+      <footer>
+        기준 문서: README.md · docs/planning/mvp-task-status.md ·
+        docs/planning/mvp-task-plan.md · docs/database/mvp-database-design.md ·
+        handoff/HANDOFF.md
+      </footer>
+    </main>
+  </body>
+</html>

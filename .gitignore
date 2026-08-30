@@ -1,0 +1,11 @@
+# Local development secrets and machine-specific configuration
+app/backend/.env
+
+# Python 가상환경 · 빌드 산출물 · 캐시 (2026-08-30 추가: git init 전 보강)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.DS_Store
